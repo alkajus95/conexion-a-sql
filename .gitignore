@@ -1,0 +1,9 @@
+# Dependencias (No las subimos porque son pesadas)
+node_modules/
+
+# Configuración y Secretos (Seguridad)
+.env
+
+# Archivos de sistema de Mac
+.DS_Store
+
