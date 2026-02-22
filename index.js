@@ -8,18 +8,14 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middlewares
 app.use(express.json());
 app.use(cors());
 
-// --- RUTAS ---
 
-// Ruta de prueba
 app.get("/", (req, res) => {
     res.json({ message: "Servidor funcionando correctamente 🚀" });
 });
 
-// Obtener todas las películas
 app.get("/movie", async (req, res) => {
     try {
         const [rows] = await pool.query("SELECT * FROM movies");
@@ -30,17 +26,14 @@ app.get("/movie", async (req, res) => {
     }
 });
 
-// Insertar una nueva película
 app.post("/movies", async (req, res) => {
     const { title, year, genre } = req.body;
 
-    // Validación simple
     if (!title || !year || !genre) {
         return res.status(400).json({ msg: "Faltan campos: title, year o genre" });
     }
 
     try {
-        // CORRECCIÓN: 3 columnas = 3 signos de interrogación
         const query = "INSERT INTO movies (title, year, genre) VALUES (?, ?, ?)";
         const [result] = await pool.query(query, [title, year, genre]);
 
@@ -51,6 +44,24 @@ app.post("/movies", async (req, res) => {
     } catch (error) {
         console.error("Error en POST /movies:", error);
         res.status(500).json({ msg: "Falló la inserción", error: error.message });
+    }
+});
+
+app.delete("/movies/:id", async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        const query = "DELETE FROM movies WHERE id = ?";
+        const [result] = await pool.query(query, [id]);
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ msg: "Película no encontrada" });
+        }
+
+        res.json({ msg: "Película eliminada con éxito" });
+    } catch (error) {
+        console.error("Error en DELETE /movies/:id:", error);
+        res.status(500).json({ msg: "Falló la eliminación", error: error.message });
     }
 });
 
